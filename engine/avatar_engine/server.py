@@ -39,6 +39,23 @@ def process_alive(pid: int) -> bool:
         return True
 
 
+def release_memory() -> None:
+    """Return a stopped session's memory to the OS so Task Manager reflects it."""
+    import gc
+
+    gc.collect()
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            k32 = ctypes.windll.kernel32
+            k32.GetCurrentProcess.restype = ctypes.c_void_p
+            k32.SetProcessWorkingSetSize.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t]
+            k32.SetProcessWorkingSetSize(k32.GetCurrentProcess(), ctypes.c_size_t(-1), ctypes.c_size_t(-1))
+        except Exception:  # best effort
+            pass
+
+
 class EngineServer:
     def __init__(self, session: str, auth_token: str, parent_pid: int | None = None, max_width: int = 1920,
                  max_height: int = 1080, profile_root=None) -> None:
@@ -212,6 +229,8 @@ class EngineServer:
         if s is not None:
             log.info("session stopped (%s)", reason or detail or "replaced")
             s.stop()
+            del s
+            release_memory()
         if detail:
             self._idle_detail = detail
 

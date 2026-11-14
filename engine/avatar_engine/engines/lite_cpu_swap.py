@@ -158,6 +158,8 @@ class LiteCpuSwapEngine(IAvatarEngine):
 
     def start_session(self, session_id: str) -> int:
         gen = super().start_session(session_id)
+        if self.pipeline is None and self._profile_img is not None:
+            self.select_provider()  # released by a previous stop_session
         self._stop.clear()
         self._thread = threading.Thread(target=self._worker, name=f"{self.name}-worker", daemon=True)
         self._thread.start()
@@ -169,6 +171,9 @@ class LiteCpuSwapEngine(IAvatarEngine):
             self._thread.join(timeout=3.0)
             self._thread = None
         self.queue.clear()
+        # Release the ONNX Runtime sessions (models + DirectML/CPU arenas: ~2 GB) while stopped;
+        # they are rebuilt on the next start.
+        self.pipeline = None
         super().stop_session()
 
     # ------------------------------------------------------------------ inputs/outputs

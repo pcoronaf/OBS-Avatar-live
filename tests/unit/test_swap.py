@@ -126,6 +126,12 @@ def test_stale_capture_is_dropped(profile, synthetic_face, fake_detector, fake_m
         assert eng._seq == 0 and eng.stale_input_drops > 0
     finally:
         eng.stop_session()
+    assert eng.pipeline is None  # models released while stopped
+    eng.start_session("s2")  # and rebuilt on restart
+    try:
+        assert eng.pipeline is not None
+    finally:
+        eng.stop_session()
 
 
 def test_lite_adaptive_benchmarks_selects_and_caches(profile, fake_detector, fake_models, monkeypatch):
