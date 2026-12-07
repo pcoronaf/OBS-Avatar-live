@@ -15,9 +15,6 @@ on:
         description: 'Release version without "v" (e.g. 0.1.2). Must match buildspec.json. Leave empty to only build.'
         required: false
         default: ''
-  pull_request:
-    paths-ignore:
-      - '**.md'
   push:
     tags:
       - 'v*'
@@ -109,6 +106,7 @@ jobs:
             release/AvatarLive-Setup-*-Lite.exe
             release/AvatarLive-Setup-*-Lite.exe.sha256
           if-no-files-found: error
+          retention-days: 3
 
   release:
     name: Attach to GitHub Release

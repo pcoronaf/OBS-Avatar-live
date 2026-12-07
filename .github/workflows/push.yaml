@@ -10,6 +10,11 @@ on:
       - '*'
 permissions:
   contents: write
+# Cancel superseded runs: a newer push to the same branch or PR stops the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check-format:
     name: Check Formatting 🔍
@@ -18,8 +23,10 @@ jobs:
     permissions:
       contents: read
 
+  # Full plugin builds run for release tags only; branch pushes get the format check and engine tests.
   build-project:
     name: Build Project 🧱
+    if: github.ref_type == 'tag'
     uses: ./.github/workflows/build-project.yaml
     secrets: inherit
     permissions:

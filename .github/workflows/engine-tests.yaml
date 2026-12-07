@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs: a newer push to the same branch or PR stops the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: pytest (${{ matrix.os }})

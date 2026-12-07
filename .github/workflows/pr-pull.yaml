@@ -19,8 +19,11 @@ jobs:
     permissions:
       contents: read
 
+  # Full plugin builds (Windows/macOS/Linux) run only when this workflow is started by hand;
+  # pull requests get the format check here and the engine tests in engine-tests.yaml.
   build-project:
     name: Build Project 🧱
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/build-project.yaml
     secrets: inherit
     permissions:
